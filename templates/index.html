@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STKI Finder - Tokopedia Reviews</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body data-default-query="{{ default_query|e }}">
+    <div class="bg-orb bg-orb-a" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb-b" aria-hidden="true"></div>
+    <main class="page-shell">
+        <header class="hero" id="heroSection">
+            <div class="brand-lockup">
+                <p class="kicker">Tokopedia Review Intelligence</p>
+                <h1 class="brand-wordmark" aria-label="STKI Finder">
+                    <span class="c1">S</span><span class="c2">T</span><span class="c3">K</span><span class="c4">I</span>
+                    <span class="plain"> x Tokopedia</span>
+                </h1>
+                <p class="tagline">Cari insight review produk Tokopedia dengan tampilan yang lebih hidup, ranking TF-IDF real-time, dan analisis dokumen yang transparan.</p>
+                <div class="market-badges" aria-label="Highlight fitur">
+                    <span>Marketplace Insight</span>
+                    <span>Cosine Similarity</span>
+                    <span>Data-Driven Search</span>
+                </div>
+            </div>
+
+            <form class="search-form" id="searchForm" autocomplete="off">
+                <div class="search-bar" role="search">
+                    <span class="search-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="M20 20l-3.5-3.5"></path>
+                        </svg>
+                    </span>
+                    <input
+                        id="searchInput"
+                        name="q"
+                        type="search"
+                        placeholder="Cari kata kunci review produk..."
+                        value="{{ default_query|e }}"
+                        autofocus
+                    >
+                    <button type="submit" class="search-submit">Cari Sekarang</button>
+                    <button type="button" class="clear-button" id="clearButton" aria-label="Hapus pencarian">×</button>
+                </div>
+
+                <div class="quick-row">
+                    <p class="quick-label">Saran:</p>
+                    <div class="suggestions" aria-label="Saran pencarian">
+                        <button type="button" class="chip" data-query="pengiriman cepat">pengiriman cepat</button>
+                        <button type="button" class="chip" data-query="seller responsif">seller responsif</button>
+                        <button type="button" class="chip" data-query="produk original">produk original</button>
+                        <button type="button" class="chip" data-query="packing aman">packing aman</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="hero-stats">
+                <span>{{ total_documents }} review diindeks</span>
+                <span>Realtime ranking cosine similarity</span>
+            </div>
+        </header>
+
+        <div class="search-layout">
+            <section class="results-panel search-column" id="resultsPanel" aria-live="polite">
+                <div class="results-meta" id="resultsMeta">
+                    <span>Ketik query untuk mulai mencari.</span>
+                </div>
+                <div class="results-list" id="resultsList"></div>
+            </section>
+
+            <aside class="detail-column">
+                <section class="analysis-panel query-panel" id="queryPanel">
+                    <div class="panel-heading">
+                        <h2>Analisis Query</h2>
+                        <p>Transformasi query dari original hingga vektor BoW dan TF-IDF.</p>
+                    </div>
+                    <div class="documents-list" id="queryDetailsList"></div>
+                </section>
+
+                <section class="analysis-panel" id="analysisPanel">
+                    <div class="panel-heading">
+                        <h2>Analisis Dokumen</h2>
+                        <p>Detail preprocessing setiap review agar proses ranking lebih transparan.</p>
+                    </div>
+                    <div class="documents-list" id="documentsList"></div>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        window.APP_CONFIG = {
+            totalDocuments: {{ total_documents }},
+            defaultQuery: {{ default_query|tojson }}
+        };
+    </script>
+    <script>
+        window.APP_STATE = {
+            documents: []
+        };
+    </script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
