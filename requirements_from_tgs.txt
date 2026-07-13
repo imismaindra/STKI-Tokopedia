@@ -6,3 +6,5 @@ nltk==3.9.3
 PySastrawi==1.2.0
 regex==2026.2.28
 tqdm==4.67.3
+gensim
+numpy

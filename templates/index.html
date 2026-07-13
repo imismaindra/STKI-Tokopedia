@@ -62,22 +62,98 @@
             <div class="hero-stats">
                 <span>{{ total_documents }} review diindeks</span>
                 <span>Realtime ranking cosine similarity</span>
+                <a href="/labeling" class="nav-labeling-btn">Lihat Hasil Labeling</a>
+                <button type="button" class="nav-labeling-btn nav-clear-btn" id="clearAllDataBtn">Hapus Semua Data</button>
             </div>
         </header>
 
-        <div class="search-layout">
-            <section class="results-panel search-column" id="resultsPanel" aria-live="polite">
-                <div class="results-meta" id="resultsMeta">
-                    <span>Ketik query untuk mulai mencari.</span>
-                </div>
-                <div class="results-list" id="resultsList"></div>
-            </section>
+        <section class="analysis-panel dashboard-panel" id="dashboardPanel">
+            <div class="panel-heading">
+                <h2>Query Dashboard</h2>
+                <p>Riwayat query, jumlah hasil per teknik, dan teknik paling relevan berdasarkan label relevan/tidak relevan.</p>
+            </div>
 
-            <aside class="detail-column">
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <span class="dashboard-label">Query dijalankan</span>
+                    <strong id="dashboardTotalQueries">0</strong>
+                </div>
+                <div class="dashboard-card">
+                    <span class="dashboard-label">Total hasil tampil</span>
+                    <strong id="dashboardTotalResults">0</strong>
+                </div>
+                <div class="dashboard-card">
+                    <span class="dashboard-label">Label relevan</span>
+                    <strong id="dashboardRelevantCount">0</strong>
+                </div>
+                <div class="dashboard-card">
+                    <span class="dashboard-label">Teknik paling relevan</span>
+                    <strong id="dashboardTopTechnique">-</strong>
+                </div>
+            </div>
+
+            <div class="dashboard-columns">
+                <div class="dashboard-summary-card">
+                    <div class="dashboard-card-heading">
+                        <h3>Query aktif</h3>
+                        <span id="dashboardCurrentQueryState">Belum ada query</span>
+                    </div>
+                    <div id="dashboardCurrentSummary" class="dashboard-current-summary"></div>
+                </div>
+
+                <div class="dashboard-history-card">
+                    <div class="dashboard-card-heading">
+                        <h3>History Query</h3>
+                        <span>Urutan terbaru di atas</span>
+                    </div>
+                    <div id="dashboardHistoryList" class="dashboard-history-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="tab-container">
+            <button type="button" class="tab-button active" data-tab="side-by-side">Side-by-Side (Bandingkan)</button>
+            <button type="button" class="tab-button" data-tab="tfidf">TF-IDF</button>
+            <button type="button" class="tab-button" data-tab="cbow">Word2Vec (CBOW)</button>
+            <button type="button" class="tab-button" data-tab="skipgram">Word2Vec (Skip-gram)</button>
+        </div>
+
+        <div class="search-layout mode-side-by-side" id="searchLayout">
+            <div class="results-container">
+                <!-- TF-IDF Column -->
+                <section class="results-panel search-column" id="tfidfColumn">
+                    <div class="panel-heading">
+                        <h2>TF-IDF + Cosine</h2>
+                        <p class="results-meta" id="tfidfMeta">Ketik query untuk mulai mencari.</p>
+                    </div>
+                    <div class="results-list" id="tfidfResultsList"></div>
+                </section>
+
+                <!-- CBOW Column -->
+                <section class="results-panel search-column" id="cbowColumn">
+                    <div class="panel-heading">
+                        <h2>Word2Vec (CBOW)</h2>
+                        <p class="results-meta" id="cbowMeta">Ketik query untuk mulai mencari.</p>
+                    </div>
+                    <div class="results-list" id="cbowResultsList"></div>
+                </section>
+
+                <!-- Skip-gram Column -->
+                <section class="results-panel search-column" id="sgColumn">
+                    <div class="panel-heading">
+                        <h2>Word2Vec (Skip-gram)</h2>
+                        <p class="results-meta" id="sgMeta">Ketik query untuk mulai mencari.</p>
+                    </div>
+                    <div class="results-list" id="sgResultsList"></div>
+                </section>
+            </div>
+
+            <!-- Right Side: Detail Column -->
+            <aside class="detail-column" id="detailColumn">
                 <section class="analysis-panel query-panel" id="queryPanel">
                     <div class="panel-heading">
                         <h2>Analisis Query</h2>
-                        <p>Transformasi query dari original hingga vektor BoW dan TF-IDF.</p>
+                        <p>Transformasi query dari original hingga representasi vektor.</p>
                     </div>
                     <div class="documents-list" id="queryDetailsList"></div>
                 </section>
@@ -91,6 +167,41 @@
                 </section>
             </aside>
         </div>
+
+        <!-- Word Similarity Explorer Section -->
+        <section class="analysis-panel explorer-section" id="explorerSection">
+            <div class="panel-heading">
+                <h2>Word Semantic Explorer</h2>
+                <p>Temukan hubungan semantik antar kata! Masukkan satu kata untuk mencari 10 kata terdekat berdasarkan model CBOW dan Skip-gram yang dilatih pada dataset ini.</p>
+            </div>
+            <div class="explorer-body">
+                <form class="explorer-form" id="explorerForm" autocomplete="off">
+                    <div class="explorer-bar">
+                        <input type="text" id="explorerInput" placeholder="Masukkan kata kunci tunggal (misal: pengiriman, cepat, seller)..." required>
+                        <button type="submit" class="explorer-submit">Temukan Asosiasi Kata</button>
+                    </div>
+                </form>
+                
+                <div class="explorer-results hidden" id="explorerResults">
+                    <div class="explorer-grid">
+                        <div class="explorer-column">
+                            <div class="column-title">
+                                <h3>Word2Vec (CBOW)</h3>
+                                <span class="vocab-status" id="cbowVocabStatus"></span>
+                            </div>
+                            <div class="similarity-list" id="cbowSimilarityList"></div>
+                        </div>
+                        <div class="explorer-column">
+                            <div class="column-title">
+                                <h3>Word2Vec (Skip-gram)</h3>
+                                <span class="vocab-status" id="sgVocabStatus"></span>
+                            </div>
+                            <div class="similarity-list" id="sgSimilarityList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <script>

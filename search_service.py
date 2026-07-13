@@ -1,7 +1,7 @@
 import os
 import html
 import time
-from preprocessing.cleaner import clean_documents
+from preprocessing.cleaner import clean_documents, normalize_documents
 from preprocessing.extraction import (
     extract_tfidf_documents,
     query_to_tfidf_vector,
@@ -35,10 +35,11 @@ class SearchEngine:
         # Map review_id to review_text
         self.documents = {record["review_id"]: record["review_text"] for record in self.records}
         
-        # Pipeline: Clean -> Tokenize -> Filter -> Stem
+        # Pipeline: Clean -> Normalize -> Tokenize -> Filter -> Stem
         print("Preprocessing documents...")
         cleaned = clean_documents(self.documents)
-        tokenized = tokenize_documents(cleaned)
+        normalized = normalize_documents(cleaned)
+        tokenized = tokenize_documents(normalized)
         filtered = remove_stopwords_documents(tokenized)
         self.stemmed_documents = stem_documents(filtered)
         
@@ -91,9 +92,9 @@ class SearchEngine:
             raise Exception("SearchEngine not initialized. Call initialize() first.")
         
         start_time = time.time()
-        query_tfidf_vector = query_to_tfidf_vector(query, self.tfidf_vocabulary, self.idf_values)
         
         results = []
+        query_tfidf_vector = query_to_tfidf_vector(query, self.tfidf_vocabulary, self.idf_values)
         for record in self.records:
             review_id = record["review_id"]
             doc_vector = self.tfidf_vectors.get(review_id, [])
@@ -108,6 +109,8 @@ class SearchEngine:
                     "sentiment": record.get("sentiment_label", "-"),
                     "review_date": record.get("review_date", "-"),
                     "product_url": record.get("product_url", "#"),
+                    "product_variant": record.get("product_variant", ""),
+                    "reviewer_name": record.get("reviewer_name", ""),
                     "score": score,
                     "snippet": self.make_snippet(record.get("review_text", ""), query)
                 })

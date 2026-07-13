@@ -140,7 +140,7 @@ tugas_lagi/
 ├── search_results.html          # Output hasil search (generated)
 │
 ├── docs/
-│   └── tokopedia_product_reviews_2025.csv    # Dataset review
+│   └── dataset_review_tokped_lengkap.csv     # Dataset review
 │
 ├── preprocessing/               # Data preprocessing pipeline
 │   ├── loader.py                # Load CSV ke memory
@@ -221,9 +221,9 @@ export DEMO_MODE=true
 export DEMO_LIMIT=500
 
 # Search settings
-export SEARCH_TOP_K=10           # Jumlah hasil top ranking
+export SEARCH_TOP_K=5            # Jumlah hasil top ranking
 export VECTOR_PREVIEW_LIMIT=120  # Limit preview vector values
-export DETAIL_TOP_K=4            # Top tokens untuk detail view
+export DETAIL_TOP_K=5            # Top tokens untuk detail view
 export TOKEN_PREVIEW_LIMIT=80    # Limit token preview
 export TEXT_PREVIEW_LIMIT=420    # Panjang snippet preview
 ```
@@ -233,7 +233,7 @@ Users bisa edit di `main.py`:
 ```python
 DEMO_MODE = os.getenv("DEMO_MODE", "true").lower() == "true"
 DEMO_LIMIT = int(os.getenv("DEMO_LIMIT", "500"))
-SEARCH_TOP_K = int(os.getenv("SEARCH_TOP_K", "10"))
+SEARCH_TOP_K = int(os.getenv("SEARCH_TOP_K", "5"))
 ```
 
 ---
@@ -241,7 +241,7 @@ SEARCH_TOP_K = int(os.getenv("SEARCH_TOP_K", "10"))
 ## 📊 Dataset
 
 ### Sumber Data
-`docs/tokopedia_product_reviews_2025.csv`
+`docs/dataset_review_tokped_lengkap.csv`
 
 ### Struktur Dataset
 | Field | Type | Deskripsi |
@@ -270,7 +270,7 @@ SEARCH_TOP_K = int(os.getenv("SEARCH_TOP_K", "10"))
 2. Tokenize: ["pengiriman", "cepat"]
 3. Stopword: ["pengiriman", "cepat"] (kedua-duanya valid)
 4. Stem: ["hantar", "cepat"]
-5. TF-IDF Ranking: Top 10 docs dengan kombinasi term ini
+5. TF-IDF Ranking: Top 5 docs dengan kombinasi term ini
 
 **Expected Results**:
 - Reviews yang membahas kecepatan pengiriman
@@ -343,7 +343,8 @@ cat requirements_installed.txt
 **Course**: Sistem Temu Kembali Informasi (STKI)  
 **Semester**: 6 (2025)  
 **Institution**: Universitas  
-**Assignment**: Implementasi Information Retrieval System
+**Assignment**: Implementasi Information Retrieval System  
+**Expertise/Labeler**: Penulis sendiri, dengan label manual pada 5 hasil teratas dari 3 teknik pencarian
 
 ---
 

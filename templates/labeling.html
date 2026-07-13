@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Labeling - STKI Finder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <style>
+        .labeling-page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 24px 80px;
+        }
+        .labeling-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .labeling-header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin: 0;
+        }
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--panel-strong);
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+        .btn-back:hover {
+            border-color: var(--tokopedia-green);
+            color: var(--tokopedia-green);
+            box-shadow: var(--shadow-soft);
+        }
+        .btn-refresh {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--panel-strong);
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .btn-refresh:hover {
+            border-color: var(--tokopedia-green);
+            color: var(--tokopedia-green);
+            box-shadow: var(--shadow-soft);
+        }
+        .labeling-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .summary-card {
+            background: var(--panel-strong);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+        .summary-card .number {
+            display: block;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--tokopedia-green-deep);
+        }
+        .summary-card .label {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+        .summary-card.is-warn .number {
+            color: #d97706;
+        }
+        .summary-card.is-danger .number {
+            color: #dc2626;
+        }
+        .labeling-section {
+            background: var(--panel-strong);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(8px);
+        }
+        .labeling-section h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 0 0 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--line);
+        }
+        .labeling-section h2 .count-badge {
+            font-weight: 500;
+            font-size: 0.8rem;
+            color: var(--muted);
+            background: var(--line);
+            border-radius: 999px;
+            padding: 2px 10px;
+            margin-left: 8px;
+        }
+        .query-entry {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .query-entry:last-child {
+            margin-bottom: 0;
+        }
+        .query-entry-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .query-entry-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .query-entry-header .query-time {
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+        .query-entry .best-tech {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .query-entry .best-tech.is-empty {
+            background: var(--line);
+            color: var(--muted);
+        }
+        .tech-stats-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .tech-stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--bg-soft);
+            border: 1px solid var(--line);
+        }
+        .tech-stat strong {
+            font-weight: 600;
+        }
+        .tech-stat .rel {
+            color: var(--tokopedia-green-deep);
+        }
+        .tech-stat .nrel {
+            color: #dc2626;
+        }
+        .labeled-docs {
+            display: grid;
+            gap: 8px;
+        }
+        .labeled-doc {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: var(--bg-soft);
+            border: 1px solid var(--line);
+            font-size: 0.85rem;
+        }
+        .labeled-doc .doc-title {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .labeled-doc .doc-tech {
+            font-weight: 500;
+            color: var(--muted);
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+        .labeled-doc .doc-label {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .labeled-doc .doc-label.relevan {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .labeled-doc .doc-label.tidak-relevan {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--muted);
+        }
+        .empty-state p {
+            font-size: 1rem;
+            margin: 8px 0;
+        }
+        .empty-state .empty-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 8px;
+        }
+        .score-card {
+            background: var(--bg-soft);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+        }
+        .score-card .score-tech {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .score-card .score-value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 8px 0 4px;
+        }
+        .score-card .score-value.is-positive { color: var(--tokopedia-green-deep); }
+        .score-card .score-value.is-negative { color: #dc2626; }
+        .score-card .score-value.is-zero { color: var(--muted); }
+        .score-card .score-detail {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .score-card .score-detail span { display: flex; align-items: center; gap: 4px; }
+        .score-card .score-ratio {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+        .score-card .score-detail .score-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            vertical-align: middle;
+        }
+        .score-card .score-detail .score-dot.is-rel { background: var(--tokopedia-green); }
+        .score-card .score-detail .score-dot.is-nrel { background: #dc2626; }
+        .score-card.is-best {
+            border-color: var(--tokopedia-green);
+            background: #e8ffe6;
+            box-shadow: 0 0 0 2px rgba(3, 172, 14, 0.15);
+        }
+        .btn-danger {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 1px solid #dc2626;
+            background: #dc2626;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .btn-danger:hover {
+            background: #b91c1c;
+            border-color: #b91c1c;
+            box-shadow: 0 2px 12px rgba(220, 38, 38, 0.3);
+        }
+        @media (max-width: 640px) {
+            .labeling-page {
+                padding: 16px 12px 60px;
+            }
+            .labeling-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .tech-stats-row {
+                gap: 6px;
+            }
+            .labeled-doc {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="labeling-page">
+        <div class="labeling-header">
+            <div>
+                <h1>Hasil Labeling</h1>
+                <p style="margin:4px 0 0;color:var(--muted);font-size:0.88rem;">Riwayat query, jumlah hasil per teknik, dan teknik paling relevan berdasarkan label relevan/tidak relevan.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn-refresh" id="refreshBtn">Segarkan Data</button>
+                <button type="button" class="btn-danger" id="clearAllDataBtn">Hapus Semua Data</button>
+                <a href="/" class="btn-back">Kembali ke Pencarian</a>
+            </div>
+        </div>
+
+        <div id="summaryContainer" class="labeling-summary"></div>
+
+        <div class="labeling-section">
+            <h2>Skor Teknik <span class="count-badge">Berdasarkan seluruh label</span></h2>
+            <div id="scoreGridContainer" class="score-grid"></div>
+        </div>
+
+        <div class="labeling-section">
+            <h2>Riwayat Query <span class="count-badge" id="queryCountBadge">0</span></h2>
+            <div id="queryListContainer"></div>
+        </div>
+
+        <div class="labeling-section">
+            <h2>Daftar Label <span class="count-badge" id="labelCountBadge">0</span></h2>
+            <div id="labelListContainer"></div>
+        </div>
+    </main>
+
+    <script>
+        const LABEL_STORAGE_KEY = "stki_result_labels_v1";
+        const QUERY_HISTORY_STORAGE_KEY = "stki_query_history_v1";
+
+        function loadLabels() {
+            try {
+                const raw = localStorage.getItem(LABEL_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch { return {}; }
+        }
+
+        function loadHistory() {
+            try {
+                const raw = localStorage.getItem(QUERY_HISTORY_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch { return []; }
+        }
+
+        function escapeHtml(v) {
+            return String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+        }
+
+        function techniqueLabel(t) {
+            if (t === "tfidf") return "TF-IDF";
+            if (t === "cbow") return "CBOW";
+            if (t === "skipgram") return "Skip-gram";
+            return t;
+        }
+
+        function getLabelKey(query, technique, docId) {
+            return [query.trim().toLowerCase(), technique.trim().toLowerCase().replace(/\s+/g, "-"), String(docId || "unknown")].join("::");
+        }
+
+        function getResultLabel(labels, query, technique, docId) {
+            return labels[getLabelKey(query, technique, docId)] || "";
+        }
+
+        function getTechniqueStats(labels, query, results) {
+            const stats = {
+                tfidf: { relevant: 0, notRelevant: 0, labeled: 0, total: (results?.tfidf || []).length },
+                cbow: { relevant: 0, notRelevant: 0, labeled: 0, total: (results?.w2v_cbow || []).length },
+                skipgram: { relevant: 0, notRelevant: 0, labeled: 0, total: (results?.w2v_skipgram || []).length },
+            };
+            ["tfidf","cbow","skipgram"].forEach((tech, i) => {
+                const techKey = i === 0 ? "tfidf" : (i === 1 ? "w2v_cbow" : "w2v_skipgram");
+                (results?.[techKey] || []).forEach(r => {
+                    const label = getResultLabel(labels, query, tech, r.doc_id);
+                    if (label) {
+                        stats[tech].labeled += 1;
+                        if (label === "relevan") stats[tech].relevant += 1;
+                        else if (label === "tidak relevan") stats[tech].notRelevant += 1;
+                    }
+                });
+            });
+            return stats;
+        }
+
+        function pickBestTechnique(stats) {
+            const ranked = ["tfidf","cbow","skipgram"].map(tech => {
+                const s = stats[tech];
+                return { technique: tech, ...s, score: s.relevant - s.notRelevant, ratio: s.labeled > 0 ? s.relevant / s.labeled : 0 };
+            });
+            ranked.sort((a, b) => b.score - a.score || b.relevant - a.relevant || b.ratio - a.ratio || b.total - a.total);
+            return ranked[0];
+        }
+
+        function getOverallTechniqueScores(labels) {
+            const scores = { tfidf: { relevant: 0, notRelevant: 0, labeled: 0 }, cbow: { relevant: 0, notRelevant: 0, labeled: 0 }, skipgram: { relevant: 0, notRelevant: 0, labeled: 0 } };
+            Object.entries(labels).forEach(([key, value]) => {
+                const parts = key.split("::");
+                const technique = (parts[1] || "").toLowerCase().replace(/-/g, "");
+                const tech = technique === "tfidf" ? "tfidf" : technique === "cbow" ? "cbow" : technique === "skipgram" || technique === "skipgram" ? "skipgram" : null;
+                if (tech && scores[tech]) {
+                    scores[tech].labeled += 1;
+                    if (value === "relevan") scores[tech].relevant += 1;
+                    else if (value === "tidak relevan") scores[tech].notRelevant += 1;
+                }
+            });
+            return scores;
+        }
+
+        function renderScoreCards(scores) {
+            const container = document.getElementById("scoreGridContainer");
+            const ranked = ["tfidf","cbow","skipgram"].map(t => {
+                const s = scores[t];
+                const score = s.relevant - s.notRelevant;
+                const ratio = s.labeled > 0 ? (s.relevant / s.labeled * 100).toFixed(1) : 0;
+                return { technique: t, ...s, score, ratio };
+            });
+            ranked.sort((a, b) => b.score - a.score || b.relevant - a.relevant);
+            const bestScore = ranked.length > 0 ? ranked[0].score : 0;
+
+            container.innerHTML = ranked.map(r => {
+                const scoreClass = r.score > 0 ? "is-positive" : r.score < 0 ? "is-negative" : "is-zero";
+                const isBest = r.labeled > 0 && r.score === bestScore && r.score > 0;
+                return `
+                    <div class="score-card ${isBest ? 'is-best' : ''}">
+                        <div class="score-tech">${techniqueLabel(r.technique)}</div>
+                        <div class="score-value ${scoreClass}">${r.score > 0 ? "+" : ""}${r.score}</div>
+                        <div class="score-detail">
+                            <span><span class="score-dot is-rel"></span> ${r.relevant} relevan</span>
+                            <span><span class="score-dot is-nrel"></span> ${r.notRelevant} tidak relevan</span>
+                            <span>${r.labeled} dilabeli</span>
+                        </div>
+                        <div class="score-ratio">Akurasi: ${r.ratio}%${isBest ? " &mdash; Terbaik" : ""}</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function render() {
+            const labels = loadLabels();
+            const history = loadHistory();
+
+            const labelEntries = Object.entries(labels);
+            const totalRelevant = labelEntries.filter(([,v]) => v === "relevan").length;
+            const totalNotRelevant = labelEntries.filter(([,v]) => v === "tidak relevan").length;
+
+            // Summary cards
+            document.getElementById("summaryContainer").innerHTML = `
+                <div class="summary-card">
+                    <span class="number">${history.length}</span>
+                    <span class="label">Total Query</span>
+                </div>
+                <div class="summary-card">
+                    <span class="number">${labelEntries.length}</span>
+                    <span class="label">Total Label</span>
+                </div>
+                <div class="summary-card">
+                    <span class="number">${totalRelevant}</span>
+                    <span class="label">Relevan</span>
+                </div>
+                <div class="summary-card ${totalNotRelevant > 0 ? 'is-danger' : ''}">
+                    <span class="number">${totalNotRelevant}</span>
+                    <span class="label">Tidak Relevan</span>
+                </div>
+            `;
+
+            // Technique score cards
+            const overallScores = getOverallTechniqueScores(labels);
+            renderScoreCards(overallScores);
+
+            document.getElementById("queryCountBadge").textContent = history.length;
+            document.getElementById("labelCountBadge").textContent = labelEntries.length;
+
+            // Query history
+            const queryContainer = document.getElementById("queryListContainer");
+
+            if (!history.length) {
+                queryContainer.innerHTML = `<div class="empty-state"><p>Belum ada riwayat query.</p><p>Jalankan pencarian di halaman utama untuk melihat hasilnya di sini.</p></div>`;
+            } else {
+                queryContainer.innerHTML = history.map((entry, idx) => {
+                    const stats = getTechniqueStats(labels, entry.query, entry.results || {});
+                    const best = pickBestTechnique(stats);
+
+                    const techHtml = ["tfidf","cbow","skipgram"].map(t => {
+                        const s = stats[t];
+                        return `<span class="tech-stat"><strong>${techniqueLabel(t)}</strong> <span class="rel">${s.relevant}</span>/<span class="nrel">${s.notRelevant}</span> <span style="color:var(--muted);font-size:0.75rem;">(${s.total})</span></span>`;
+                    }).join("");
+
+                    const labeledDocs = [];
+                    ["tfidf","cbow","skipgram"].forEach((tech, i) => {
+                        const techKey = i === 0 ? "tfidf" : (i === 1 ? "w2v_cbow" : "w2v_skipgram");
+                        (entry.results?.[techKey] || []).forEach(r => {
+                            const label = getResultLabel(labels, entry.query, tech, r.doc_id);
+                            if (label) {
+                                labeledDocs.push({ docId: r.doc_id, title: r.title || r.doc_id, technique: tech, label });
+                            }
+                        });
+                    });
+
+                    const docsHtml = labeledDocs.length ? labeledDocs.map(d =>
+                        `<div class="labeled-doc">
+                            <span class="doc-title">${escapeHtml(d.title)}</span>
+                            <span class="doc-tech">${techniqueLabel(d.technique)}</span>
+                            <span class="doc-label ${d.label === 'relevan' ? 'relevan' : 'tidak-relevan'}">${escapeHtml(d.label)}</span>
+                        </div>`
+                    ).join("") : '<div style="color:var(--muted);font-size:0.85rem;padding:8px 0;">Belum ada label untuk query ini.</div>';
+
+                    return `
+                        <div class="query-entry">
+                            <div class="query-entry-header">
+                                <div>
+                                    <h3>${escapeHtml(entry.query)}</h3>
+                                    <span class="query-time">${new Date(entry.recordedAt).toLocaleString("id-ID")}</span>
+                                </div>
+                                <span class="best-tech ${best && best.labeled > 0 ? '' : 'is-empty'}">
+                                    ${best && best.labeled > 0 ? "Paling relevan: " + techniqueLabel(best.technique) : "Belum ada label"}
+                                </span>
+                            </div>
+                            <div class="tech-stats-row">${techHtml}</div>
+                            <div class="labeled-docs">${docsHtml}</div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            // All labels list
+            const labelContainer = document.getElementById("labelListContainer");
+
+            if (!labelEntries.length) {
+                labelContainer.innerHTML = `<div class="empty-state"><p>Belum ada label yang diberikan.</p><p>Beri label relevan/tidak relevan pada hasil pencarian untuk melihatnya di sini.</p></div>`;
+            } else {
+                const rows = labelEntries.map(([key, value]) => {
+                    const parts = key.split("::");
+                    const query = parts[0] || "";
+                    const technique = parts[1] || "";
+                    const docId = parts[2] || "";
+                    return { query, technique, docId, label: value };
+                });
+
+                labelContainer.innerHTML = rows.map(r =>
+                    `<div class="labeled-doc">
+                        <span class="doc-title"><strong>${escapeHtml(r.query)}</strong> &mdash; ${escapeHtml(r.docId)}</span>
+                        <span class="doc-tech">${techniqueLabel(r.technique)}</span>
+                        <span class="doc-label ${r.label === 'relevan' ? 'relevan' : 'tidak-relevan'}">${escapeHtml(r.label)}</span>
+                    </div>`
+                ).join("");
+            }
+        }
+
+        document.getElementById("refreshBtn").addEventListener("click", render);
+        document.getElementById("clearAllDataBtn").addEventListener("click", () => {
+            if (!confirm("Hapus semua riwayat query dan label? Tindakan ini tidak dapat dibatalkan.")) return;
+            try {
+                localStorage.removeItem("stki_result_labels_v1");
+                localStorage.removeItem("stki_query_history_v1");
+            } catch (e) { /* ignore */ }
+            render();
+        });
+        document.addEventListener("DOMContentLoaded", render);
+    </script>
+</body>
+</html>
